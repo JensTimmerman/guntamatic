@@ -459,3 +459,20 @@ def test_flow_tracking_process_temperature_is_kept(heater: Heater) -> None:
     """Test an unused circuit's flow temp near process heat is kept when the room sensor is real."""
     data = circuit_slot_parse(heater, "21.50", "48.00")
     assert data["circuit_1_temp"] == ["48.00", "\u00b0C"]
+
+
+def test_german_pump_and_blank_programs(heater: Heater, caplog: pytest.LogCaptureFixture) -> None:
+    """Blank slots have no mode to translate."""
+    values = {
+        "Serial": ["abc", ""],
+        "Program": ["", ""],
+        "Program HC0": ["  ", ""],
+        "Heating circulation pump 0": ["EIN", ""],
+    }
+    with patch.object(heater, "get_data", return_value=values):
+        data = heater.parse_data()
+
+    assert data["heating_circulation_pump_0"][0] == "on"
+    assert data["program"][0] == ""
+    assert data["heating_circulation_program_0"][0] == "  "
+    assert "Untranslated string" not in caplog.text
