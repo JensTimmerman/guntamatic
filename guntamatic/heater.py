@@ -1146,6 +1146,7 @@ TRANSLATE_PUMP_MODE = {
     "duración": "nonstop",
     # german
     "aus": "off",
+    "ein": "on",
     "dauer": "nonstop",
     # french
     "duree": "nonstop",
@@ -1317,7 +1318,7 @@ class Heater:
         if 'serial' not in out or not out['serial']:
             raise NoSerialException
         # Translate values as wel for known enums
-        if 'program' in out:
+        if 'program' in out and out['program'][0].strip():
             try:
                 out['program'][0] = TRANSLATE_PROGRAM[out['program'][0].lower()]
             except KeyError:
@@ -1332,6 +1333,8 @@ class Heater:
                                  'extra_dhw_boost_')):
                 translation = TRANSLATE_PUMP_MODE
             else:
+                continue
+            if not out[key][0].strip():
                 continue
             try:
                 out[key][0] = translation[out[key][0].strip().lower()]
